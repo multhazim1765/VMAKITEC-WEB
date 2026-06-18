@@ -309,8 +309,14 @@
     }
 
     async function loadPopMessages() {
-      const result = await adminRequest("pop_messages");
-      popMessages = result.data || [];
+      const { data, error } = await client
+        .from("pop_messages")
+        .select("*")
+        .order("display_order", { ascending: true });
+
+      if (error) throw error;
+
+      popMessages = data || [];
       renderPopMessages();
     }
 
@@ -482,10 +488,18 @@
         savePopMessageBtn.textContent = "Saving...";
 
         if (id) {
-          payload.id = id;
-          await adminRequest("pop_messages", { method: "PATCH", body: payload });
+          const { error } = await client
+            .from("pop_messages")
+            .update(payload)
+            .eq("id", id);
+
+          if (error) throw error;
         } else {
-          await adminRequest("pop_messages", { method: "POST", body: payload });
+          const { error } = await client
+            .from("pop_messages")
+            .insert(payload);
+
+          if (error) throw error;
         }
 
         alert("✅ Pop message saved successfully!");
@@ -510,10 +524,12 @@
       }
 
       if (deleteBtn && confirm("Delete this pop message?")) {
-        await adminRequest("pop_messages", {
-          method: "DELETE",
-          params: { id: deleteBtn.dataset.deletePopId }
-        });
+        const { error } = await client
+          .from("pop_messages")
+          .delete()
+          .eq("id", deleteBtn.dataset.deletePopId);
+
+        if (error) throw error;
         await loadPopMessages();
       }
     });
