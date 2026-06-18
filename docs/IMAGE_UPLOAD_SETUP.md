@@ -4,6 +4,8 @@
 
 ### Step 1: Create Storage Bucket
 
+This project no longer requires a Supabase Storage bucket for pop-message images. Uploaded images are stored directly inside the pop message record as data URLs, so you can skip the storage setup below unless you want to use Storage for another reason.
+
 1. Go to [Supabase Dashboard](https://app.supabase.com)
 2. Select your project: **vmakitec**
 3. Click **Storage** in the left sidebar
@@ -11,8 +13,6 @@
 5. **Name:** `pop_messages`
 6. **Make it Public:** Toggle ✓ ON
 7. Click **Create bucket**
-
-If your bucket already exists under a slightly different name, update `POP_MESSAGES_BUCKET` in `admin.html` to match it. The upload flow will also try `pop_messaged` as a fallback for older setups.
 
 ### Step 2: Set Up RLS Policies (Security Rules)
 
@@ -75,8 +75,8 @@ Messages are displayed based on their Display Order (lower numbers appear first)
 ## ❌ Troubleshooting
 
 **Error: "Storage bucket 'pop_messages' not found"**
-- You haven't created the bucket yet, or the bucket name in `admin.html` does not match your Supabase Storage bucket
-- Follow Step 1 above, or change `POP_MESSAGES_BUCKET` to the exact bucket name you created
+- This should no longer happen with the inline image upload flow
+- If you still see it, refresh the page to make sure the latest `admin.html` is loaded
 
 **Error: "Unauthorized"**
 - Make sure you're logged in as an admin

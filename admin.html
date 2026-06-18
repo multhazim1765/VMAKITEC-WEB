@@ -15,8 +15,7 @@
   <script>
     window.VMAKITEC_CONFIG = {
       SUPABASE_URL: "https://bophryfbdijzxfpprwjt.supabase.co",
-      SUPABASE_ANON_KEY: "sb_publishable_lqERd2iqVs0ZTqb-6t2P_w_bRlR5awQ",
-      POP_MESSAGES_BUCKET: "pop_messages"
+      SUPABASE_ANON_KEY: "sb_publishable_lqERd2iqVs0ZTqb-6t2P_w_bRlR5awQ"
     };
   </script>
 
@@ -369,31 +368,13 @@
     const popImageUpload = document.getElementById("popImageUpload");
     const uploadedImages = document.getElementById("uploadedImages");
     const uploadProgress = document.getElementById("uploadProgress");
-    const popMessageBucketCandidates = [...new Set([
-      config.POP_MESSAGES_BUCKET || "pop_messages",
-      "pop_messages",
-      "pop_messaged"
-    ])];
-
-    async function uploadPopMessageImage(file, filename) {
-      let lastError = null;
-
-      for (const bucketName of popMessageBucketCandidates) {
-        const filepath = `${bucketName}/${filename}`;
-        const { error } = await client.storage.from(bucketName).upload(filepath, file);
-
-        if (!error) {
-          const { data: publicUrlData } = client.storage.from(bucketName).getPublicUrl(filepath);
-          return publicUrlData.publicUrl;
-        }
-
-        lastError = error;
-        if (!String(error.message || "").includes("not found")) {
-          throw error;
-        }
-      }
-
-      throw new Error(`Storage bucket not found. Tried: ${popMessageBucketCandidates.join(", ")}`);
+    async function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error(`Failed to read ${file.name}`));
+        reader.readAsDataURL(file);
+      });
     }
 
     popImageUpload.addEventListener("change", async (event) => {
@@ -410,20 +391,15 @@
         const filename = `${timestamp}_${Math.random().toString(36).substr(2, 9)}_${file.name}`;
 
         try {
-          const publicUrl = await uploadPopMessageImage(file, filename);
+          const dataUrl = await fileToDataUrl(file);
 
-          uploadedUrls.push(publicUrl);
+          uploadedUrls.push(dataUrl);
           uploadedCount++;
           const progress = (uploadedCount / files.length) * 100;
           document.getElementById("uploadBar").style.width = progress + "%";
         } catch (err) {
           console.error("Upload failed for", file.name, err);
           const errorMsg = err.message || "Unknown error";
-          if (errorMsg.includes("Storage bucket not found")) {
-            alert("❌ No matching storage bucket was found.\n\nThis upload checks these bucket names: " + popMessageBucketCandidates.join(", ") + "\n\nFix it by creating one of those buckets in Supabase Storage, or change POP_MESSAGES_BUCKET in admin.html to match your bucket name.");
-            hasError = true;
-            break;
-          }
           alert("❌ Failed to upload " + file.name + "\n\nError: " + errorMsg);
           hasError = true;
           break;
