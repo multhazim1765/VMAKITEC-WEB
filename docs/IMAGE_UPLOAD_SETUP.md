@@ -12,6 +12,8 @@
 6. **Make it Public:** Toggle ✓ ON
 7. Click **Create bucket**
 
+If your bucket already exists under a slightly different name, update `POP_MESSAGES_BUCKET` in `admin.html` to match it. The upload flow will also try `pop_messaged` as a fallback for older setups.
+
 ### Step 2: Set Up RLS Policies (Security Rules)
 
 Still in the Storage page, find and click on the `pop_messages` bucket:
@@ -73,8 +75,8 @@ Messages are displayed based on their Display Order (lower numbers appear first)
 ## ❌ Troubleshooting
 
 **Error: "Storage bucket 'pop_messages' not found"**
-- You haven't created the bucket yet
-- Follow Step 1 above
+- You haven't created the bucket yet, or the bucket name in `admin.html` does not match your Supabase Storage bucket
+- Follow Step 1 above, or change `POP_MESSAGES_BUCKET` to the exact bucket name you created
 
 **Error: "Unauthorized"**
 - Make sure you're logged in as an admin
