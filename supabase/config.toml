@@ -1,0 +1,10 @@
+project_id = "vmakitec"
+
+[functions.send-contact-email]
+verify_jwt = false
+
+[functions.analytics]
+verify_jwt = false
+
+[functions.admin]
+verify_jwt = true

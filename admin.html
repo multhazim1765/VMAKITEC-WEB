@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VMAKITEC Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100">
+  <script>
+    window.VMAKITEC_CONFIG = {
+      SUPABASE_URL: "https://bophryfbdijzxfpprwjt.supabase.co",
+      SUPABASE_ANON_KEY: "sb_publishable_lqERd2iqVs0ZTqb-6t2P_w_bRlR5awQ"
+    };
+  </script>
+
+  <main class="mx-auto max-w-7xl px-6 py-8">
+    <header class="flex flex-col gap-4 border-b border-white/10 pb-6 md:flex-row md:items-center md:justify-between">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-[0.3em] text-sky-300">VMAKITEC</p>
+        <h1 class="mt-2 text-3xl font-bold">Admin Dashboard</h1>
+      </div>
+      <button id="logoutBtn" class="hidden rounded-md border border-white/10 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-white/5">Sign Out</button>
+    </header>
+
+    <section id="loginPanel" class="mt-10 max-w-md rounded-lg border border-white/10 bg-white/[0.03] p-6">
+      <h2 class="text-xl font-bold">Admin Login</h2>
+      <p class="mt-2 text-sm text-slate-400">Use the Supabase Auth account that exists in the admins table.</p>
+      <form id="loginForm" class="mt-6 space-y-4">
+        <div>
+          <label class="mb-2 block text-sm text-slate-300">Email</label>
+          <input name="email" type="email" required class="w-full rounded-md border border-white/10 bg-slate-900 px-3 py-3 outline-none focus:border-sky-400">
+        </div>
+        <div>
+          <label class="mb-2 block text-sm text-slate-300">Password</label>
+          <input name="password" type="password" required class="w-full rounded-md border border-white/10 bg-slate-900 px-3 py-3 outline-none focus:border-sky-400">
+        </div>
+        <button class="w-full rounded-md bg-sky-500 px-4 py-3 font-bold text-slate-950 hover:bg-sky-400">Login</button>
+        <p id="loginStatus" class="text-sm text-slate-400" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section id="dashboardPanel" class="mt-8 hidden">
+      <div class="grid gap-4 md:grid-cols-4">
+        <div class="rounded-lg border border-white/10 bg-white/[0.03] p-5">
+          <p class="text-sm text-slate-400">Total Leads</p>
+          <p id="totalLeads" class="mt-2 text-3xl font-bold">0</p>
+        </div>
+        <div class="rounded-lg border border-white/10 bg-white/[0.03] p-5">
+          <p class="text-sm text-slate-400">Pending</p>
+          <p id="pendingLeads" class="mt-2 text-3xl font-bold text-amber-300">0</p>
+        </div>
+        <div class="rounded-lg border border-white/10 bg-white/[0.03] p-5">
+          <p class="text-sm text-slate-400">Contacted</p>
+          <p id="contactedLeads" class="mt-2 text-3xl font-bold text-sky-300">0</p>
+        </div>
+        <div class="rounded-lg border border-white/10 bg-white/[0.03] p-5">
+          <p class="text-sm text-slate-400">Completed</p>
+          <p id="completedLeads" class="mt-2 text-3xl font-bold text-emerald-300">0</p>
+        </div>
+      </div>
+
+      <div class="mt-8 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div class="flex flex-1 flex-col gap-3 md:flex-row">
+          <input id="searchInput" placeholder="Search name, email, or message" class="w-full rounded-md border border-white/10 bg-slate-900 px-3 py-3 outline-none focus:border-sky-400 md:max-w-sm">
+          <select id="statusFilter" class="rounded-md border border-white/10 bg-slate-900 px-3 py-3 outline-none focus:border-sky-400">
+            <option value="">All statuses</option>
+            <option value="pending">Pending</option>
+            <option value="contacted">Contacted</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+        <button id="refreshBtn" class="rounded-md bg-white px-4 py-3 font-bold text-slate-950 hover:bg-slate-200">Refresh</button>
+      </div>
+
+      <div class="mt-6 overflow-hidden rounded-lg border border-white/10">
+        <table class="w-full min-w-[900px] border-collapse text-left text-sm">
+          <thead class="bg-white/[0.06] text-xs uppercase tracking-wider text-slate-400">
+            <tr>
+              <th class="px-4 py-3">Name</th>
+              <th class="px-4 py-3">Email</th>
+              <th class="px-4 py-3">Message</th>
+              <th class="px-4 py-3">Status</th>
+              <th class="px-4 py-3">Created</th>
+              <th class="px-4 py-3">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="contactsBody" class="divide-y divide-white/10"></tbody>
+        </table>
+      </div>
+
+      <section class="mt-10">
+        <h2 class="text-xl font-bold">Recent Analytics</h2>
+        <div id="analyticsFeed" class="mt-4 grid gap-3 md:grid-cols-2"></div>
+      </section>
+
+      <section class="mt-10">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-bold">Pop Messages</h2>
+          <button id="addPopMessageBtn" class="rounded-md bg-sky-500 px-4 py-2 font-bold text-slate-950 hover:bg-sky-400">Add Pop Message</button>
+        </div>
+        <div id="popMessagesList" class="mt-6 space-y-3"></div>
+      </section>
+    </section>
+
+    <dialog id="popMessageDialog" class="w-full max-w-2xl rounded-lg border border-white/10 bg-slate-950 p-0 text-slate-100 backdrop:bg-black/70">
+      <div class="border-b border-white/10 p-5">
+        <h2 class="text-xl font-bold">Pop Message Editor</h2>
+      </div>
+      <form id="popMessageForm" class="space-y-4 p-5">
+        <input type="hidden" id="popMessageId">
+        <div>
+          <label class="mb-2 block text-sm text-slate-300">Title</label>
+          <input type="text" id="popTitle" required maxlength="200" class="w-full rounded-md border border-white/10 bg-slate-900 px-3 py-3 outline-none focus:border-sky-400">
+        </div>
+        <div>
+          <label class="mb-2 block text-sm text-slate-300">Content Type</label>
+          <select id="popContentType" class="w-full rounded-md border border-white/10 bg-slate-900 px-3 py-3 outline-none focus:border-sky-400">
+            <option value="text">Text Only</option>
+            <option value="image">Single Image</option>
+            <option value="carousel">Image Carousel</option>
+          </select>
+        </div>
+        <div id="textContentWrapper">
+          <label class="mb-2 block text-sm text-slate-300">Text Content</label>
+          <textarea id="popTextContent" maxlength="2000" rows="3" class="w-full rounded-md border border-white/10 bg-slate-900 px-3 py-3 outline-none focus:border-sky-400"></textarea>
+        </div>
+        <div id="imagesWrapper" style="display:none;">
+          <label class="mb-2 block text-sm text-slate-300">Upload Images</label>
+          <input type="file" id="popImageUpload" multiple accept="image/*" class="w-full rounded-md border border-white/10 bg-slate-900 px-3 py-3 outline-none focus:border-sky-400">
+          <div id="uploadProgress" class="mt-2 hidden">
+            <div class="text-xs text-slate-400">Uploading...</div>
+            <div class="mt-1 h-1 w-full rounded-full bg-slate-700">
+              <div id="uploadBar" class="h-full rounded-full bg-sky-500" style="width: 0%"></div>
+            </div>
+          </div>
+          <div id="uploadedImages" class="mt-3 space-y-2"></div>
+        </div>
+        <div class="flex gap-3">
+          <label class="flex items-center gap-2 text-sm text-slate-300">
+            <input type="checkbox" id="popIsActive" checked>
+            Active
+          </label>
+        </div>
+        <div>
+          <label class="mb-2 block text-sm text-slate-300">Display Order</label>
+          <input type="number" id="popDisplayOrder" value="0" class="w-full rounded-md border border-white/10 bg-slate-900 px-3 py-3 outline-none focus:border-sky-400">
+        </div>
+      </form>
+      <div class="flex justify-end gap-3 border-t border-white/10 p-5">
+        <button id="closePopDialogBtn" class="rounded-md border border-white/10 px-4 py-2 font-bold hover:bg-white/5">Cancel</button>
+        <button id="savePopMessageBtn" class="rounded-md bg-sky-500 px-4 py-2 font-bold text-slate-950 hover:bg-sky-400">Save</button>
+      </div>
+  </main>
+
+  <dialog id="detailDialog" class="w-full max-w-2xl rounded-lg border border-white/10 bg-slate-950 p-0 text-slate-100 backdrop:bg-black/70">
+    <div class="border-b border-white/10 p-5">
+      <h2 class="text-xl font-bold">Inquiry Details</h2>
+    </div>
+    <div id="detailContent" class="space-y-4 p-5"></div>
+    <div class="flex justify-end border-t border-white/10 p-5">
+      <button id="closeDialogBtn" class="rounded-md bg-white px-4 py-2 font-bold text-slate-950">Close</button>
+    </div>
+  </dialog>
+
+  <script>
+    const config = window.VMAKITEC_CONFIG;
+    const client = supabase.createClient(config.SUPABASE_URL, config.SUPABASE_ANON_KEY);
+    const loginPanel = document.getElementById("loginPanel");
+    const dashboardPanel = document.getElementById("dashboardPanel");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const loginStatus = document.getElementById("loginStatus");
+    const contactsBody = document.getElementById("contactsBody");
+    const analyticsFeed = document.getElementById("analyticsFeed");
+    const searchInput = document.getElementById("searchInput");
+    const statusFilter = document.getElementById("statusFilter");
+    const detailDialog = document.getElementById("detailDialog");
+    const detailContent = document.getElementById("detailContent");
+    let contacts = [];
+
+    function adminUrl(resource, params) {
+      const url = new URL(`${config.SUPABASE_URL}/functions/v1/admin`);
+      url.searchParams.set("resource", resource);
+      Object.entries(params || {}).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && value !== "") url.searchParams.set(key, value);
+      });
+      return url;
+    }
+
+    async function adminRequest(resource, options) {
+      const sessionResult = await client.auth.getSession();
+      const token = sessionResult.data.session?.access_token;
+      if (!token) throw new Error("You are not logged in.");
+
+      const params = options?.params || {};
+      const response = await fetch(adminUrl(resource, params), {
+        method: options?.method || "GET",
+        headers: {
+          apikey: config.SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json"
+        },
+        body: options?.body ? JSON.stringify(options.body) : undefined
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Admin request failed");
+      return result;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, function (char) {
+        return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[char];
+      });
+    }
+
+    function updateStats() {
+      document.getElementById("totalLeads").textContent = contacts.length;
+      document.getElementById("pendingLeads").textContent = contacts.filter((item) => item.status === "pending").length;
+      document.getElementById("contactedLeads").textContent = contacts.filter((item) => item.status === "contacted").length;
+      document.getElementById("completedLeads").textContent = contacts.filter((item) => item.status === "completed").length;
+    }
+
+    function renderContacts() {
+      contactsBody.innerHTML = contacts.map((contact) => `
+        <tr class="align-top hover:bg-white/[0.03]">
+          <td class="px-4 py-4 font-semibold">${escapeHtml(contact.name)}</td>
+          <td class="px-4 py-4"><a class="text-sky-300 hover:underline" href="mailto:${escapeHtml(contact.email)}">${escapeHtml(contact.email)}</a></td>
+          <td class="max-w-xs px-4 py-4 text-slate-300">${escapeHtml(contact.message).slice(0, 120)}</td>
+          <td class="px-4 py-4">
+            <select data-status-id="${contact.id}" class="rounded-md border border-white/10 bg-slate-900 px-2 py-2">
+              ${["pending", "contacted", "completed"].map((status) => `<option value="${status}" ${status === contact.status ? "selected" : ""}>${status}</option>`).join("")}
+            </select>
+          </td>
+          <td class="px-4 py-4 text-slate-400">${new Date(contact.created_at).toLocaleString()}</td>
+          <td class="space-x-2 px-4 py-4">
+            <button data-view-id="${contact.id}" class="rounded-md border border-white/10 px-3 py-2 hover:bg-white/5">View</button>
+            <button data-delete-id="${contact.id}" class="rounded-md border border-red-400/30 px-3 py-2 text-red-300 hover:bg-red-500/10">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+      updateStats();
+    }
+
+    function renderAnalytics(items) {
+      analyticsFeed.innerHTML = items.map((event) => `
+        <div class="rounded-lg border border-white/10 bg-white/[0.03] p-4">
+          <div class="flex items-center justify-between gap-3">
+            <p class="font-semibold">${escapeHtml(event.event_type)}</p>
+            <p class="text-xs text-slate-400">${new Date(event.created_at).toLocaleString()}</p>
+          </div>
+          <p class="mt-2 text-sm text-slate-400">${escapeHtml(event.page)} | ${escapeHtml(event.device)} | ${escapeHtml(event.browser)}</p>
+        </div>
+      `).join("");
+    }
+
+    async function loadContacts() {
+      const result = await adminRequest("contacts", {
+        params: {
+          search: searchInput.value.trim(),
+          status: statusFilter.value,
+          limit: 100
+        }
+      });
+      contacts = result.data || [];
+      renderContacts();
+    }
+
+    async function loadAnalytics() {
+      const result = await adminRequest("analytics", { params: { limit: 20 } });
+      renderAnalytics(result.data || []);
+    }
+
+    async function refreshAll() {
+      await Promise.all([loadContacts(), loadAnalytics(), loadPopMessages()]);
+    }
+
+    let popMessages = [];
+    const popMessageDialog = document.getElementById("popMessageDialog");
+    const popMessageForm = document.getElementById("popMessageForm");
+    const popMessagesList = document.getElementById("popMessagesList");
+    const addPopMessageBtn = document.getElementById("addPopMessageBtn");
+    const savePopMessageBtn = document.getElementById("savePopMessageBtn");
+    const closePopDialogBtn = document.getElementById("closePopDialogBtn");
+    const popContentTypeSelect = document.getElementById("popContentType");
+
+    function renderPopMessages() {
+      popMessagesList.innerHTML = popMessages.map((msg) => `
+        <div class="rounded-lg border border-white/10 bg-white/[0.03] p-4">
+          <div class="flex items-start justify-between">
+            <div class="flex-1">
+              <div class="flex items-center gap-2">
+                <h3 class="font-semibold">${escapeHtml(msg.title)}</h3>
+                <span class="text-xs ${msg.is_active ? "text-emerald-400" : "text-slate-500"}">${msg.is_active ? "Active" : "Inactive"}</span>
+              </div>
+              <p class="mt-1 text-sm text-slate-400">Type: ${msg.content_type} | Order: ${msg.display_order}</p>
+            </div>
+            <div class="space-x-2">
+              <button data-edit-pop-id="${msg.id}" class="rounded-md border border-white/10 px-3 py-2 text-sm hover:bg-white/5">Edit</button>
+              <button data-delete-pop-id="${msg.id}" class="rounded-md border border-red-400/30 px-3 py-2 text-sm text-red-300 hover:bg-red-500/10">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function loadPopMessages() {
+      const result = await adminRequest("pop_messages");
+      popMessages = result.data || [];
+      renderPopMessages();
+    }
+
+    function openPopMessageDialog(popMsg = null) {
+      document.getElementById("popMessageId").value = popMsg?.id || "";
+      document.getElementById("popTitle").value = popMsg?.title || "";
+      document.getElementById("popContentType").value = popMsg?.content_type || "text";
+      document.getElementById("popTextContent").value = popMsg?.text_content || "";
+      document.getElementById("popIsActive").checked = popMsg?.is_active !== false;
+      document.getElementById("popDisplayOrder").value = popMsg?.display_order || 0;
+      uploadedImages.innerHTML = "";
+      
+      const imageUrls = (popMsg?.images || []);
+      if (imageUrls.length > 0) {
+        uploadedImages.innerHTML = imageUrls.map((img) => `
+          <div class="flex items-center gap-2 rounded-md bg-sky-500/10 p-2">
+            <img src="${img.url}" alt="Image" class="h-8 w-8 rounded object-cover" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22%3E%3Crect fill=%22%23374151%22 width=%2232%22 height=%2232%22/%3E%3C/svg%3E'">
+            <span class="flex-1 truncate text-xs text-sky-300">${img.url.split("/").pop()}</span>
+            <button type="button" data-remove-url="${img.url}" class="text-red-300 hover:text-red-200">✕</button>
+          </div>
+        `).join("");
+
+        uploadedImages.querySelectorAll("[data-remove-url]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.preventDefault();
+            btn.parentElement.remove();
+          });
+        });
+      }
+      
+      updatePopContentTypeUI();
+      popMessageDialog.showModal();
+    }
+
+    function updatePopContentTypeUI() {
+      const contentType = popContentTypeSelect.value;
+      const textWrapper = document.getElementById("textContentWrapper");
+      const imagesWrapper = document.getElementById("imagesWrapper");
+      
+      if (contentType === "text") {
+        textWrapper.style.display = "block";
+        imagesWrapper.style.display = "none";
+      } else {
+        textWrapper.style.display = "none";
+        imagesWrapper.style.display = "block";
+      }
+    }
+
+    popContentTypeSelect.addEventListener("change", updatePopContentTypeUI);
+
+    addPopMessageBtn.addEventListener("click", () => openPopMessageDialog());
+
+    closePopDialogBtn.addEventListener("click", () => popMessageDialog.close());
+
+    const popImageUpload = document.getElementById("popImageUpload");
+    const uploadedImages = document.getElementById("uploadedImages");
+    const uploadProgress = document.getElementById("uploadProgress");
+
+    popImageUpload.addEventListener("change", async (event) => {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+
+      uploadProgress.classList.remove("hidden");
+      let uploadedCount = 0;
+      const uploadedUrls = [];
+      let hasError = false;
+
+      for (const file of files) {
+        const timestamp = Date.now();
+        const filename = `${timestamp}_${Math.random().toString(36).substr(2, 9)}_${file.name}`;
+        const filepath = `pop_messages/${filename}`;
+
+        try {
+          const { data, error } = await client.storage
+            .from("pop_messages")
+            .upload(filepath, file);
+
+          if (error) {
+            console.error("Upload error:", error);
+            if (error.message && error.message.includes("not found")) {
+              alert("❌ Storage bucket 'pop_messages' not found.\n\nSetup required:\n1. Go to Supabase Dashboard\n2. Navigate to Storage\n3. Create a bucket named 'pop_messages'\n4. Make it Public\n\nSee docs/IMAGE_UPLOAD_SETUP.md for detailed steps.");
+              hasError = true;
+              break;
+            } else {
+              throw error;
+            }
+          }
+
+          const { data: publicUrlData } = client.storage
+            .from("pop_messages")
+            .getPublicUrl(filepath);
+
+          uploadedUrls.push(publicUrlData.publicUrl);
+          uploadedCount++;
+          const progress = (uploadedCount / files.length) * 100;
+          document.getElementById("uploadBar").style.width = progress + "%";
+        } catch (err) {
+          console.error("Upload failed for", file.name, err);
+          const errorMsg = err.message || "Unknown error";
+          alert("❌ Failed to upload " + file.name + "\n\nError: " + errorMsg);
+          hasError = true;
+          break;
+        }
+      }
+
+      uploadProgress.classList.add("hidden");
+
+      if (uploadedUrls.length > 0) {
+        const newImages = uploadedUrls.map((url) => `
+          <div class="flex items-center gap-2 rounded-md bg-emerald-500/10 p-2">
+            <img src="${url}" alt="Uploaded" class="h-8 w-8 rounded object-cover" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22%3E%3Crect fill=%22%231f2937%22 width=%2232%22 height=%2232%22/%3E%3C/svg%3E'">
+            <span class="flex-1 truncate text-xs text-emerald-300">✓ Uploaded</span>
+            <button type="button" data-remove-url="${url}" class="text-red-300 hover:text-red-200">✕</button>
+          </div>
+        `).join("");
+
+        uploadedImages.innerHTML = (uploadedImages.innerHTML || "") + newImages;
+
+        uploadedImages.querySelectorAll("[data-remove-url]").forEach((btn) => {
+          if (!btn.dataset.handlerAttached) {
+            btn.addEventListener("click", (e) => {
+              e.preventDefault();
+              btn.parentElement.remove();
+            });
+            btn.dataset.handlerAttached = "true";
+          }
+        });
+      }
+
+      if (!hasError) {
+        popImageUpload.value = "";
+      }
+    });
+
+    popContentTypeSelect.addEventListener("change", updatePopContentTypeUI);
+
+    savePopMessageBtn.addEventListener("click", async () => {
+      const id = document.getElementById("popMessageId").value;
+      const title = document.getElementById("popTitle").value.trim();
+      const contentType = document.getElementById("popContentType").value;
+      const textContent = document.getElementById("popTextContent").value.trim();
+      const isActive = document.getElementById("popIsActive").checked;
+      const displayOrder = Number(document.getElementById("popDisplayOrder").value) || 0;
+      
+      // Get images from displayed uploaded images
+      const imageElements = uploadedImages.querySelectorAll("img");
+      const images = Array.from(imageElements).map((img) => ({
+        url: img.src,
+        alt_text: "Pop message image"
+      }));
+
+      // Validation
+      if (!title) {
+        alert("❌ Please enter a title");
+        return;
+      }
+
+      if (contentType === "text" && !textContent) {
+        alert("❌ Please enter text content for text-based messages");
+        return;
+      }
+
+      if (contentType !== "text" && images.length === 0) {
+        alert("❌ Please upload at least one image for image-based messages");
+        return;
+      }
+
+      const payload = {
+        title,
+        content_type: contentType,
+        text_content: contentType === "text" ? textContent : null,
+        images: contentType !== "text" ? images : [],
+        is_active: isActive,
+        display_order: displayOrder,
+      };
+
+      try {
+        savePopMessageBtn.disabled = true;
+        savePopMessageBtn.textContent = "Saving...";
+
+        if (id) {
+          payload.id = id;
+          await adminRequest("pop_messages", { method: "PATCH", body: payload });
+        } else {
+          await adminRequest("pop_messages", { method: "POST", body: payload });
+        }
+
+        alert("✅ Pop message saved successfully!");
+        popMessageDialog.close();
+        await loadPopMessages();
+      } catch (error) {
+        alert("❌ Error saving pop message:\n\n" + error.message);
+        console.error("Save error:", error);
+      } finally {
+        savePopMessageBtn.disabled = false;
+        savePopMessageBtn.textContent = "Save";
+      }
+    });
+
+    popMessagesList.addEventListener("click", async (event) => {
+      const editBtn = event.target.closest("[data-edit-pop-id]");
+      const deleteBtn = event.target.closest("[data-delete-pop-id]");
+
+      if (editBtn) {
+        const msg = popMessages.find((m) => m.id === editBtn.dataset.editPopId);
+        openPopMessageDialog(msg);
+      }
+
+      if (deleteBtn && confirm("Delete this pop message?")) {
+        await adminRequest("pop_messages", {
+          method: "DELETE",
+          params: { id: deleteBtn.dataset.deletePopId }
+        });
+        await loadPopMessages();
+      }
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = new FormData(event.currentTarget);
+      loginStatus.textContent = "Signing in...";
+      const { error } = await client.auth.signInWithPassword({
+        email: form.get("email"),
+        password: form.get("password")
+      });
+      if (error) {
+        loginStatus.textContent = error.message;
+        return;
+      }
+      loginStatus.textContent = "";
+      await showDashboard();
+    });
+
+    async function showDashboard() {
+      loginPanel.classList.add("hidden");
+      dashboardPanel.classList.remove("hidden");
+      logoutBtn.classList.remove("hidden");
+      await refreshAll();
+    }
+
+    contactsBody.addEventListener("change", async (event) => {
+      const select = event.target.closest("[data-status-id]");
+      if (!select) return;
+      await adminRequest("contacts", {
+        method: "PATCH",
+        body: {
+          id: select.dataset.statusId,
+          status: select.value
+        }
+      });
+      await loadContacts();
+    });
+
+    contactsBody.addEventListener("click", async (event) => {
+      const viewButton = event.target.closest("[data-view-id]");
+      const deleteButton = event.target.closest("[data-delete-id]");
+
+      if (viewButton) {
+        const contact = contacts.find((item) => item.id === viewButton.dataset.viewId);
+        detailContent.innerHTML = `
+          <p><strong>Name:</strong> ${escapeHtml(contact.name)}</p>
+          <p><strong>Email:</strong> ${escapeHtml(contact.email)}</p>
+          <p><strong>Status:</strong> ${escapeHtml(contact.status)}</p>
+          <p><strong>Architecture:</strong> ${escapeHtml(contact.selected_architecture || "Not selected")}</p>
+          <p><strong>Automation Depth:</strong> ${escapeHtml(contact.automation_depth || "Not selected")}</p>
+          <p><strong>Message:</strong></p>
+          <p class="whitespace-pre-wrap rounded-md bg-white/[0.04] p-4">${escapeHtml(contact.message)}</p>
+        `;
+        detailDialog.showModal();
+      }
+
+      if (deleteButton && confirm("Delete this inquiry?")) {
+        await adminRequest("contacts", {
+          method: "DELETE",
+          params: { id: deleteButton.dataset.deleteId }
+        });
+        await loadContacts();
+      }
+    });
+
+    document.getElementById("closeDialogBtn").addEventListener("click", () => detailDialog.close());
+    document.getElementById("refreshBtn").addEventListener("click", refreshAll);
+    searchInput.addEventListener("input", () => window.clearTimeout(window.searchTimer) || (window.searchTimer = window.setTimeout(loadContacts, 250)));
+    statusFilter.addEventListener("change", loadContacts);
+    logoutBtn.addEventListener("click", async () => {
+      await client.auth.signOut();
+      window.location.reload();
+    });
+
+    client.auth.getSession().then(({ data }) => {
+      if (data.session) showDashboard();
+    });
+  </script>
+</body>
+</html>

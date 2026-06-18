@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth select-none">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="VMAKITEC builds web, mobile, and AI automation systems. We Make IT Easy.">
+    <title>VMAKITEC | We Make IT Easy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Plus+Jakarta+Sans:wght@300;400;500;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; cursor: none; }
+        .font-sync { font-family: 'Syncopate', sans-serif; }
+        .cyber-card {
+            background: rgba(13, 25, 61, 0.45);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(59, 130, 246, 0.1);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+            transform-style: preserve-3d;
+        }
+        .cyber-card:hover {
+            border-color: rgba(251, 191, 36, 0.4);
+            box-shadow: 0 0 40px rgba(251, 191, 36, 0.1);
+        }
+        #customCursor {
+            width: 10px;
+            height: 10px;
+            background: #fbbf24;
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1000;
+            transform: translate(-50%, -50%);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+        #cursorGlow {
+            width: 44px;
+            height: 44px;
+            border: 1px solid rgba(59, 130, 246, 0.5);
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 999;
+            transform: translate(-50%, -50%);
+            transition: transform 0.08s ease-out, width 0.3s, height 0.3s, border-color 0.3s;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #030612; }
+        ::-webkit-scrollbar-thumb { background: #2563eb; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #fbbf24; }
+        @media (pointer: coarse) {
+            body { cursor: auto; }
+            #customCursor, #cursorGlow { display: none; }
+        }
+    </style>
+</head>
+<body class="bg-[#030612] text-gray-100 overflow-x-hidden antialiased">
+    <div id="customCursor"></div>
+    <div id="cursorGlow"></div>
+
+    <canvas id="deepMatrix" class="fixed top-0 left-0 w-full h-full -z-20 pointer-events-none opacity-30"></canvas>
+    <div class="fixed top-0 left-0 w-full h-full -z-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-950/20 via-transparent to-transparent pointer-events-none"></div>
+
+    <header class="sticky top-0 w-full z-50 border-b border-blue-500/10 bg-[#030612]/70 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8 min-h-24 py-4 flex flex-wrap gap-4 justify-between items-center">
+            <a href="#home" class="text-xl font-bold font-sync tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-sky-200 to-amber-300">
+                VMAKITEC
+            </a>
+            <nav class="order-3 flex w-full gap-5 overflow-x-auto whitespace-nowrap pb-1 text-[10px] uppercase font-sync tracking-widest text-gray-400 lg:order-none lg:w-auto lg:gap-7 lg:overflow-visible lg:pb-0">
+                <a href="#home" class="nav-link hover:text-amber-300 transition-colors duration-300">Home</a>
+                <a href="#about" class="nav-link hover:text-amber-300 transition-colors duration-300">About</a>
+                <a href="#services" class="nav-link hover:text-amber-300 transition-colors duration-300">Services</a>
+                <a href="#projects" class="nav-link hover:text-amber-300 transition-colors duration-300">Projects</a>
+                <a href="#technologies" class="nav-link hover:text-amber-300 transition-colors duration-300">Technologies</a>
+                <a href="#contact" class="nav-link hover:text-amber-300 transition-colors duration-300">Contact</a>
+            </nav>
+            <div class="flex items-center gap-3">
+                <a href="/admin.html" class="interactive-node hidden sm:inline-flex border border-sky-500/30 px-4 py-3 rounded-md font-sync text-[10px] uppercase tracking-widest text-sky-300 hover:bg-sky-500/10 transition-all duration-300">
+                    ADMIN DASHBOARD
+                </a>
+                <a href="#contact" class="interactive-node border border-amber-500/30 px-5 py-3 rounded-md font-sync text-[10px] uppercase tracking-widest text-amber-300 hover:bg-amber-500/10 transition-all duration-300">
+                    START YOUR PROJECT
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main id="home" class="relative max-w-7xl mx-auto px-6 lg:px-8 pt-28 pb-24 text-center flex flex-col items-center">
+        <div class="border border-blue-500/20 bg-blue-950/10 rounded-full px-5 py-2 text-[10px] font-sync tracking-widest text-blue-400 mb-10">
+            [VMAKITEC // WE MAKE IT EASY]
+        </div>
+        <h1 class="text-5xl md:text-7xl font-bold font-sync tracking-tighter max-w-6xl mb-10 leading-none">
+            TRANSFORMING IDEAS INTO <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 via-cyan-400 to-amber-400">DIGITAL SOLUTIONS</span>
+        </h1>
+        <p class="text-gray-400 text-lg md:text-xl max-w-3xl mb-14 font-light leading-relaxed">
+            We help startups, businesses, and organizations build modern websites, mobile applications, AI-powered systems, and data-driven solutions.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-6">
+            <a href="#contact" class="interactive-node bg-gradient-to-r from-blue-600 to-sky-600 text-white font-sync tracking-widest text-xs uppercase px-10 py-5 rounded-md hover:opacity-90 transform hover:-translate-y-1 transition duration-300 shadow-xl shadow-blue-500/10">
+                START YOUR PROJECT
+            </a>
+            <a href="#projects" class="interactive-node border border-white/10 hover:bg-white/5 font-sync tracking-widest text-xs uppercase px-10 py-5 rounded-md transition duration-300">
+                VIEW PROJECTS
+            </a>
+        </div>
+    </main>
+
+    <section id="about" class="max-w-7xl mx-auto px-6 lg:px-8 py-28 border-t border-blue-500/10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div class="lg:col-span-7 space-y-6">
+                <span class="font-sync text-xs tracking-widest text-blue-400">// ABOUT</span>
+                <h2 class="text-3xl md:text-5xl font-bold font-sync leading-none">TECHNOLOGY THAT FEELS SIMPLE</h2>
+                <p class="text-gray-400 text-lg leading-relaxed">
+                    VMAKITEC is a technology startup delivering web development, mobile applications, AI solutions, and data analytics services. We turn business ideas into clear, useful, scalable digital products.
+                </p>
+            </div>
+            <div class="lg:col-span-5 cyber-card rounded-xl p-8 tilt-component">
+                <div class="grid grid-cols-3 gap-4 text-center">
+                    <div>
+                        <div class="font-sync text-3xl text-blue-300">06</div>
+                        <p class="mt-2 text-xs text-gray-400 uppercase tracking-widest">Core Services</p>
+                    </div>
+                    <div>
+                        <div class="font-sync text-3xl text-amber-300">03</div>
+                        <p class="mt-2 text-xs text-gray-400 uppercase tracking-widest">Focus Audiences</p>
+                    </div>
+                    <div>
+                        <div class="font-sync text-3xl text-sky-300">10+</div>
+                        <p class="mt-2 text-xs text-gray-400 uppercase tracking-widest">Tech Tools</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="services" class="max-w-7xl mx-auto px-6 lg:px-8 py-28 border-t border-blue-500/10">
+        <div class="mb-20">
+            <span class="font-sync text-xs tracking-widest text-blue-500">// SERVICES</span>
+            <h2 class="text-3xl md:text-5xl font-bold font-sync leading-none mt-3">WHAT WE BUILD</h2>
+            <p class="mt-5 max-w-2xl text-gray-400 leading-relaxed">Clear digital services for people who need results, not confusing technical noise.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div class="cyber-card p-8 rounded-xl space-y-5 tilt-component" data-service="web_development">
+                <div class="w-14 h-14 rounded-md bg-blue-500/10 border border-blue-500/30 flex items-center justify-center font-sync text-xl text-blue-400">WEB</div>
+                <h3 class="text-xl font-bold font-sync">Web Development</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Fast, responsive websites and web apps for brands, businesses, portfolios, and online platforms.</p>
+            </div>
+            <div class="cyber-card p-8 rounded-xl space-y-5 tilt-component" data-service="mobile_app_development">
+                <div class="w-14 h-14 rounded-md bg-sky-500/10 border border-sky-500/30 flex items-center justify-center font-sync text-xl text-sky-400">APP</div>
+                <h3 class="text-xl font-bold font-sync">Mobile App Development</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Android and cross-platform apps for operations, education, billing, booking, and customer workflows.</p>
+            </div>
+            <div class="cyber-card p-8 rounded-xl space-y-5 tilt-component" data-service="ai_solutions">
+                <div class="w-14 h-14 rounded-md bg-amber-500/10 border border-amber-500/30 flex items-center justify-center font-sync text-xl text-amber-400">AI</div>
+                <h3 class="text-xl font-bold font-sync">AI Solutions</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Smart assistants, automation flows, prediction systems, and AI features that reduce manual work.</p>
+            </div>
+            <div class="cyber-card p-8 rounded-xl space-y-5 tilt-component" data-service="data_analytics">
+                <div class="w-14 h-14 rounded-md bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center font-sync text-xl text-cyan-300">DA</div>
+                <h3 class="text-xl font-bold font-sync">Data Analytics</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Dashboards, reporting systems, and business insights using clean data pipelines and visual analytics.</p>
+            </div>
+            <div class="cyber-card p-8 rounded-xl space-y-5 tilt-component" data-service="ui_ux_design">
+                <div class="w-14 h-14 rounded-md bg-fuchsia-500/10 border border-fuchsia-500/30 flex items-center justify-center font-sync text-xl text-fuchsia-300">UX</div>
+                <h3 class="text-xl font-bold font-sync">UI/UX Design</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Simple, modern interfaces that help users understand, decide, and take action quickly.</p>
+            </div>
+            <div class="cyber-card p-8 rounded-xl space-y-5 tilt-component" data-service="digital_transformation">
+                <div class="w-14 h-14 rounded-md bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center font-sync text-xl text-emerald-300">DX</div>
+                <h3 class="text-xl font-bold font-sync">Digital Transformation</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Move paper, spreadsheets, and manual work into secure digital systems your team can use daily.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="who-we-help" class="max-w-7xl mx-auto px-6 lg:px-8 py-28 border-t border-blue-500/10">
+        <div class="mb-16">
+            <span class="font-sync text-xs tracking-widest text-amber-400">// WHO WE HELP</span>
+            <h2 class="text-3xl md:text-5xl font-bold font-sync leading-none mt-3">BUILT FOR REAL PEOPLE</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="cyber-card p-8 rounded-xl tilt-component">
+                <h3 class="font-sync text-xl text-blue-300">Students &amp; Education</h3>
+                <p class="mt-5 text-sm text-gray-400 leading-relaxed">Academic projects, institution tools, learning platforms, and research-based applications.</p>
+            </div>
+            <div class="cyber-card p-8 rounded-xl tilt-component">
+                <h3 class="font-sync text-xl text-amber-300">Businesses &amp; Organizations</h3>
+                <p class="mt-5 text-sm text-gray-400 leading-relaxed">Websites, dashboards, internal apps, billing systems, and workflow automation.</p>
+            </div>
+            <div class="cyber-card p-8 rounded-xl tilt-component">
+                <h3 class="font-sync text-xl text-sky-300">Startups &amp; Innovators</h3>
+                <p class="mt-5 text-sm text-gray-400 leading-relaxed">MVPs, prototypes, product design, scalable backend systems, and launch-ready platforms.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="projects" class="max-w-7xl mx-auto px-6 lg:px-8 py-28 border-t border-blue-500/10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
+            <div class="lg:col-span-5 space-y-6">
+                <span class="font-sync text-xs tracking-widest text-amber-400">// PROJECTS</span>
+                <h2 class="text-4xl md:text-5xl font-bold font-sync leading-none">PROOF OF WORK, NOT JUST PROMISES</h2>
+                <p class="text-gray-400 leading-relaxed">
+                    Explore practical solution categories VMAKITEC can design, build, and scale for business, healthcare, analytics, and operations.
+                </p>
+            </div>
+            <div class="lg:col-span-7 w-full">
+                <div class="cyber-card rounded-xl p-8 border border-blue-500/10 tilt-component">
+                    <div class="flex items-center justify-between border-b border-white/5 pb-5 mb-8">
+                        <span class="font-sync text-xs tracking-wider text-blue-400">// PROJECT CONFIGURATOR</span>
+                        <div class="flex space-x-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-blue-500/30"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500/30"></span>
+                        </div>
+                    </div>
+                    <div class="space-y-8">
+                        <div>
+                            <label class="block font-sync text-[11px] tracking-widest text-gray-400 mb-3">SELECT A PROJECT DIRECTION</label>
+                            <select id="stackEngineSelect" class="interactive-node w-full bg-[#080b1e] border border-blue-500/10 rounded-md p-4 font-sans text-gray-200 focus:border-amber-400 focus:outline-none transition-colors duration-300">
+                                <option value="MULTIBILL">MultoBill Smart Billing Application</option>
+                                <option value="EMPLOYEE_ANALYTICS">Employee Predictive Analysis</option>
+                                <option value="TELEMEDICINE">Offline Telemedicine System</option>
+                            </select>
+                        </div>
+                        <div>
+                            <div class="flex justify-between font-sync text-[11px] text-gray-400 mb-3">
+                                <label class="tracking-widest">SOLUTION COMPLEXITY</label>
+                                <span id="depthLabel" class="text-amber-400 font-bold">75%</span>
+                            </div>
+                            <input type="range" id="depthEngineSlider" min="10" max="100" value="75" class="interactive-node w-full accent-amber-400 bg-blue-950/30 rounded-lg appearance-none h-1.5">
+                        </div>
+                        <div class="bg-[#02030d] border border-blue-500/10 rounded-md p-5 font-mono text-xs text-amber-400 space-y-2 h-40 overflow-y-auto">
+                            <div class="text-blue-500/60">// PROJECT BLUEPRINT STREAM</div>
+                            <div id="terminalLog1">&gt; Select a project type and define the solution depth.</div>
+                            <div id="terminalLog2" class="text-blue-400">&gt; VMAKITEC prepares the build plan, stack, and timeline.</div>
+                            <div id="performanceScore" class="font-sync font-bold text-[11px] text-sky-400 pt-3">DELIVERY READINESS: 95% ALIGNMENT</div>
+                        </div>
+                        <a href="#contact" onclick="lockConfiguration()" class="interactive-node block w-full text-center bg-white text-black font-sync font-bold tracking-widest text-xs uppercase py-5 rounded-md hover:bg-amber-400 transition duration-300 transform hover:-translate-y-0.5">
+                            DISCUSS THIS PROJECT
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
+            <div class="cyber-card p-8 rounded-xl">
+                <h3 class="font-sync text-lg text-blue-300">MultoBill Smart Billing Application</h3>
+                <p class="mt-4 text-sm text-gray-400 leading-relaxed">A digital billing flow for faster invoices, cleaner records, and easier business operations.</p>
+            </div>
+            <div class="cyber-card p-8 rounded-xl">
+                <h3 class="font-sync text-lg text-sky-300">Employee Predictive Analysis</h3>
+                <p class="mt-4 text-sm text-gray-400 leading-relaxed">A data-driven system for understanding employee trends, performance signals, and future risk.</p>
+            </div>
+            <div class="cyber-card p-8 rounded-xl">
+                <h3 class="font-sync text-lg text-amber-300">Offline Telemedicine System</h3>
+                <p class="mt-4 text-sm text-gray-400 leading-relaxed">Healthcare access tools designed for low-connectivity environments and practical field use.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="technologies" class="max-w-7xl mx-auto px-6 lg:px-8 py-28 border-t border-blue-500/10">
+        <div class="mb-14">
+            <span class="font-sync text-xs tracking-widest text-blue-400">// TECHNOLOGIES</span>
+            <h2 class="text-3xl md:text-5xl font-bold font-sync leading-none mt-3">MODERN STACKS, PRACTICAL RESULTS</h2>
+        </div>
+        <div class="flex flex-wrap gap-4">
+            <span class="cyber-card rounded-md px-5 py-3 text-sm text-gray-200">React</span>
+            <span class="cyber-card rounded-md px-5 py-3 text-sm text-gray-200">TypeScript</span>
+            <span class="cyber-card rounded-md px-5 py-3 text-sm text-gray-200">Tailwind CSS</span>
+            <span class="cyber-card rounded-md px-5 py-3 text-sm text-gray-200">Flutter</span>
+            <span class="cyber-card rounded-md px-5 py-3 text-sm text-gray-200">Node.js</span>
+            <span class="cyber-card rounded-md px-5 py-3 text-sm text-gray-200">Supabase</span>
+            <span class="cyber-card rounded-md px-5 py-3 text-sm text-gray-200">PostgreSQL</span>
+            <span class="cyber-card rounded-md px-5 py-3 text-sm text-gray-200">MongoDB</span>
+            <span class="cyber-card rounded-md px-5 py-3 text-sm text-gray-200">Python</span>
+            <span class="cyber-card rounded-md px-5 py-3 text-sm text-gray-200">Power BI</span>
+        </div>
+    </section>
+
+    <section id="why" class="max-w-7xl mx-auto px-6 lg:px-8 py-28 border-t border-blue-500/10">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+            <div>
+                <span class="font-sync text-xs tracking-widest text-amber-400">// WHY CHOOSE VMAKITEC</span>
+                <h2 class="text-3xl md:text-5xl font-bold font-sync leading-none mt-3">CLARITY FIRST. TECHNOLOGY SECOND.</h2>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div class="cyber-card p-6 rounded-xl"><h3 class="font-bold">Simple Communication</h3><p class="mt-3 text-sm text-gray-400">We explain plans in business language.</p></div>
+                <div class="cyber-card p-6 rounded-xl"><h3 class="font-bold">Scalable Architecture</h3><p class="mt-3 text-sm text-gray-400">Systems are built for future modules.</p></div>
+                <div class="cyber-card p-6 rounded-xl"><h3 class="font-bold">Fast Execution</h3><p class="mt-3 text-sm text-gray-400">Focused delivery from idea to launch.</p></div>
+                <div class="cyber-card p-6 rounded-xl"><h3 class="font-bold">Premium UX</h3><p class="mt-3 text-sm text-gray-400">Interfaces are clean, modern, and usable.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="process" class="max-w-7xl mx-auto px-6 lg:px-8 py-28 border-t border-blue-500/10">
+        <div class="mb-14">
+            <span class="font-sync text-xs tracking-widest text-blue-400">// PROCESS</span>
+            <h2 class="text-3xl md:text-5xl font-bold font-sync leading-none mt-3">FROM IDEA TO LAUNCH</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <div class="cyber-card p-6 rounded-xl"><div class="font-sync text-amber-300">01</div><h3 class="mt-4 font-bold">Discover</h3><p class="mt-3 text-sm text-gray-400">Understand goals, users, and budget.</p></div>
+            <div class="cyber-card p-6 rounded-xl"><div class="font-sync text-amber-300">02</div><h3 class="mt-4 font-bold">Plan</h3><p class="mt-3 text-sm text-gray-400">Define features, stack, and timeline.</p></div>
+            <div class="cyber-card p-6 rounded-xl"><div class="font-sync text-amber-300">03</div><h3 class="mt-4 font-bold">Build</h3><p class="mt-3 text-sm text-gray-400">Design, develop, test, and refine.</p></div>
+            <div class="cyber-card p-6 rounded-xl"><div class="font-sync text-amber-300">04</div><h3 class="mt-4 font-bold">Launch</h3><p class="mt-3 text-sm text-gray-400">Deploy, monitor, and improve.</p></div>
+        </div>
+    </section>
+
+    <section id="testimonials" class="max-w-7xl mx-auto px-6 lg:px-8 py-28 border-t border-blue-500/10">
+        <div class="mb-14">
+            <span class="font-sync text-xs tracking-widest text-amber-400">// TESTIMONIALS</span>
+            <h2 class="text-3xl md:text-5xl font-bold font-sync leading-none mt-3">WHAT CLIENTS VALUE</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="cyber-card p-8 rounded-xl"><p class="text-gray-300 leading-relaxed">"VMAKITEC made the technical process easy to understand and delivered a clean digital solution."</p><p class="mt-6 text-xs font-sync text-blue-300">BUSINESS OWNER</p></div>
+            <div class="cyber-card p-8 rounded-xl"><p class="text-gray-300 leading-relaxed">"The team helped us turn a project idea into a working application with clear planning."</p><p class="mt-6 text-xs font-sync text-amber-300">STARTUP FOUNDER</p></div>
+            <div class="cyber-card p-8 rounded-xl"><p class="text-gray-300 leading-relaxed">"They understood the academic requirement and built a practical, presentable system."</p><p class="mt-6 text-xs font-sync text-sky-300">STUDENT TEAM</p></div>
+        </div>
+    </section>
+
+    <section id="cta" class="max-w-7xl mx-auto px-6 lg:px-8 py-24 border-t border-blue-500/10">
+        <div class="cyber-card rounded-xl p-10 md:p-14 text-center">
+            <span class="font-sync text-xs tracking-widest text-blue-400">// START NOW</span>
+            <h2 class="mt-4 text-3xl md:text-5xl font-bold font-sync leading-none">HAVE AN IDEA? LET'S MAKE IT DIGITAL.</h2>
+            <p class="mt-6 max-w-2xl mx-auto text-gray-400">Share your requirement and VMAKITEC will help you choose the right website, app, AI, or data solution.</p>
+            <a href="#contact" class="interactive-node inline-flex mt-8 bg-gradient-to-r from-blue-600 to-sky-600 text-white font-sync tracking-widest text-xs uppercase px-10 py-5 rounded-md hover:opacity-90 transition">
+                START YOUR PROJECT
+            </a>
+        </div>
+    </section>
+
+    <section id="faq" class="max-w-7xl mx-auto px-6 lg:px-8 py-28 border-t border-blue-500/10">
+        <div class="mb-14">
+            <span class="font-sync text-xs tracking-widest text-blue-400">// FAQ</span>
+            <h2 class="text-3xl md:text-5xl font-bold font-sync leading-none mt-3">COMMON QUESTIONS</h2>
+        </div>
+        <div class="space-y-4">
+            <details class="cyber-card rounded-xl p-6">
+                <summary class="cursor-pointer font-bold">Can you build a website for a small business?</summary>
+                <p class="mt-4 text-gray-400">Yes. We build business websites, landing pages, portfolios, and full web applications.</p>
+            </details>
+            <details class="cyber-card rounded-xl p-6">
+                <summary class="cursor-pointer font-bold">Do you help students with project development?</summary>
+                <p class="mt-4 text-gray-400">Yes. We help with project planning, application development, dashboards, AI systems, and documentation-friendly builds.</p>
+            </details>
+            <details class="cyber-card rounded-xl p-6">
+                <summary class="cursor-pointer font-bold">Can VMAKITEC build AI and data analytics systems?</summary>
+                <p class="mt-4 text-gray-400">Yes. We create AI-powered features, prediction systems, analytics dashboards, and data-driven workflows.</p>
+            </details>
+        </div>
+    </section>
+
+    <section id="contact" class="max-w-7xl mx-auto px-6 lg:px-8 py-32 border-t border-blue-500/10">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
+            <div class="space-y-6">
+                <span class="font-sync text-xs tracking-widest text-blue-400">// CONTACT</span>
+                <h2 class="text-4xl md:text-5xl font-bold font-sync leading-none">START YOUR PROJECT</h2>
+                <p class="text-gray-400 leading-relaxed max-w-lg">
+                    Tell us what you want to build. We will respond with the next steps, recommended technology, and a practical project direction.
+                </p>
+                <div class="space-y-4 pt-6">
+                    <a href="mailto:vmakitec@gmail.com" class="interactive-node flex items-center space-x-5 p-5 rounded-md cyber-card">
+                        <div class="w-10 h-10 bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 font-sync text-xs rounded">@</div>
+                        <div>
+                            <div class="text-[10px] font-sync text-amber-400 tracking-widest">DIRECT GATEWAY</div>
+                            <div class="text-sm font-bold text-gray-300">vmakitec@gmail.com</div>
+                        </div>
+                    </a>
+                    <a href="https://wa.me/919600244885?text=Hello%20VMAKITEC,%20I%20would%20like%20to%20discuss%20a%20project." target="_blank" rel="noopener noreferrer" class="interactive-node flex items-center space-x-5 p-5 rounded-md cyber-card">
+                        <div class="w-10 h-10 bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-sync text-xs rounded">WA</div>
+                        <div>
+                            <div class="text-[10px] font-sync text-emerald-400 tracking-widest">WHATSAPP NODE</div>
+                            <div class="text-sm font-bold text-gray-300">+91 9600244885</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+            <div class="w-full">
+                <form data-contact-form class="cyber-card p-8 rounded-xl border border-blue-500/10 space-y-6 tilt-component">
+                    <input type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block font-sync text-[10px] tracking-wider text-gray-400 mb-2">NAME / ORGANIZATION</label>
+                            <input type="text" name="name" required minlength="2" maxlength="120" class="interactive-node w-full bg-[#05091a] border border-blue-500/10 rounded-md p-4 text-gray-200 focus:border-amber-400 focus:outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block font-sync text-[10px] tracking-wider text-gray-400 mb-2">EMAIL</label>
+                            <input type="email" name="email" required maxlength="254" class="interactive-node w-full bg-[#05091a] border border-blue-500/10 rounded-md p-4 text-gray-200 focus:border-amber-400 focus:outline-none transition">
+                        </div>
+                    </div>
+                    <input type="hidden" name="selected_architecture" id="formStackInput" value="MULTIBILL">
+                    <input type="hidden" name="automation_depth" id="formDepthInput" value="75">
+                    <div>
+                        <label class="block font-sync text-[10px] tracking-wider text-gray-400 mb-2">PROJECT MESSAGE</label>
+                        <textarea name="message" rows="4" required minlength="10" maxlength="5000" placeholder="Tell us about your website, app, AI, or data project..." class="interactive-node w-full bg-[#05091a] border border-blue-500/10 rounded-md p-4 text-gray-200 focus:border-amber-400 focus:outline-none transition"></textarea>
+                    </div>
+                    <button type="submit" class="interactive-node w-full bg-gradient-to-r from-blue-600 to-sky-600 text-white font-sync tracking-widest text-xs uppercase py-5 rounded-md hover:opacity-90 transition transform hover:-translate-y-0.5 shadow-lg shadow-blue-500/20 disabled:opacity-60 disabled:cursor-wait">
+                        SEND PROJECT REQUEST
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer class="border-t border-blue-500/10 py-12 text-center text-[11px] font-sync text-gray-600">
+        <div class="max-w-7xl mx-auto px-8 flex flex-col sm:flex-row justify-between items-center gap-4 tracking-widest">
+            <div>&copy; VMAKITEC. WE MAKE IT EASY.</div>
+            <div class="text-amber-500/50">vmakitec@gmail.com // +91 9600244885</div>
+        </div>
+    </footer>
+
+    <script>
+        window.VMAKITEC_CONFIG = {
+            SUPABASE_URL: "https://bophryfbdijzxfpprwjt.supabase.co",
+            SUPABASE_ANON_KEY: "sb_publishable_lqERd2iqVs0ZTqb-6t2P_w_bRlR5awQ",
+            WHATSAPP_URL: "https://wa.me/919600244885?text=Hello%20VMAKITEC,%20I%20would%20like%20to%20discuss%20a%20project."
+        };
+    </script>
+    <script src="/assets/vmakitec-supabase.js"></script>
+    <script>
+        const cursor = document.getElementById('customCursor');
+        const glow = document.getElementById('cursorGlow');
+        document.addEventListener('mousemove', (e) => {
+            if (!cursor || !glow) return;
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            glow.animate({ left: e.clientX + 'px', top: e.clientY + 'px' }, { duration: 350, fill: 'forwards' });
+        });
+
+        const interactive = document.querySelectorAll('.interactive-node, .cyber-card, .nav-link, select, input, textarea, button');
+        interactive.forEach(node => {
+            node.addEventListener('mouseenter', () => {
+                if (!cursor || !glow) return;
+                cursor.style.transform = 'translate(-50%, -50%) scale(3)';
+                cursor.style.backgroundColor = 'rgba(251, 191, 36, 0.2)';
+                glow.style.borderColor = '#fbbf24';
+                glow.style.width = '60px';
+                glow.style.height = '60px';
+            });
+            node.addEventListener('mouseleave', () => {
+                if (!cursor || !glow) return;
+                cursor.style.transform = 'translate(-50%, -50%) scale(1)';
+                cursor.style.backgroundColor = '#fbbf24';
+                glow.style.borderColor = 'rgba(59, 130, 246, 0.5)';
+                glow.style.width = '44px';
+                glow.style.height = '44px';
+            });
+        });
+
+        const tiltComponents = document.querySelectorAll('.tilt-component');
+        const tiltIntensity = 15;
+        tiltComponents.forEach(component => {
+            component.addEventListener('mousemove', (e) => {
+                const rect = component.getBoundingClientRect();
+                const xPercent = (e.clientX - rect.left) / rect.width;
+                const yPercent = (e.clientY - rect.top) / rect.height;
+                const tiltX = (yPercent - 0.5) * tiltIntensity * -1;
+                const tiltY = (xPercent - 0.5) * tiltIntensity;
+                component.style.transform = `perspective(1000px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale(1.02)`;
+            });
+            component.addEventListener('mouseleave', () => {
+                component.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)';
+            });
+        });
+
+        const canvas = document.getElementById('deepMatrix');
+        const ctx = canvas.getContext('2d');
+        let points = [];
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initPoints();
+        }
+        class NodePoint {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.35;
+                this.vy = (Math.random() - 0.5) * 0.35;
+            }
+            step() {
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+            }
+        }
+        function initPoints() {
+            points = [];
+            const count = Math.floor((canvas.width * canvas.height) / 10000);
+            for (let i = 0; i < count; i++) points.push(new NodePoint());
+        }
+        function loop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < points.length; i++) {
+                points[i].step();
+                ctx.fillStyle = 'rgba(59, 130, 246, 0.3)';
+                ctx.beginPath();
+                ctx.arc(points[i].x, points[i].y, 1, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            requestAnimationFrame(loop);
+        }
+
+        const stackSelect = document.getElementById('stackEngineSelect');
+        const depthSlider = document.getElementById('depthEngineSlider');
+        const depthLabel = document.getElementById('depthLabel');
+        const log1 = document.getElementById('terminalLog1');
+        const log2 = document.getElementById('terminalLog2');
+        const performanceScore = document.getElementById('performanceScore');
+        const formStackInput = document.getElementById('formStackInput');
+        const formDepthInput = document.getElementById('formDepthInput');
+
+        function processConsoleMetrics() {
+            const currentVal = depthSlider.value;
+            depthLabel.innerText = `${currentVal}%`;
+            log1.innerText = `> Mapping project scope and feature depth: [Solution complexity ${currentVal}%]`;
+            log2.innerText = `> Preparing a practical build plan for: [${stackSelect.options[stackSelect.selectedIndex].text}]`;
+            const calculatedGain = Math.min(100, parseInt(currentVal, 10) + 20);
+            performanceScore.innerText = `DELIVERY READINESS: ${calculatedGain}% ALIGNMENT`;
+            formStackInput.value = stackSelect.value;
+            formDepthInput.value = currentVal;
+        }
+
+        function lockConfiguration() {
+            processConsoleMetrics();
+            document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        stackSelect.addEventListener('change', processConsoleMetrics);
+        depthSlider.addEventListener('input', processConsoleMetrics);
+        window.addEventListener('resize', resize);
+        resize();
+        loop();
+    </script>
+</body>
+</html>
